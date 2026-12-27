@@ -362,8 +362,8 @@ details.scard .board{margin-top:12px}
       <summary><span>Mehr Einstellungen</span><small id="moreSum"></small></summary>
       <h3>Interpret</h3>
       <div class="chips" id="artistChips">
-        <button class="chip on" data-v="none">Nicht nötig</button>
-        <button class="chip" data-v="bonus">Bonus</button>
+        <button class="chip" data-v="none">Nicht nötig</button>
+        <button class="chip on" data-v="bonus">Bonus</button>
         <button class="chip" data-v="required">Pflicht</button>
       </div>
       <p class="note" id="artistNote" style="margin-top:6px"></p>
@@ -387,7 +387,7 @@ details.scard .board{margin-top:12px}
   </div>
   </div>
   </div>
-  <p class="note" id="verNote">Version 26</p>
+  <p class="note" id="verNote">Version 27</p>
 </section>
 
 <!-- LOADING -->
@@ -431,7 +431,7 @@ details.scard .board{margin-top:12px}
     </label>
     <div style="margin-top:14px"><button class="btn" id="bJoinBtn">Beitreten</button></div>
     <p class="note" id="bJoinMsg"></p>
-    <p class="note">Version 26</p>
+    <p class="note">Version 27</p>
   </div>
   <div id="bPlay" class="hide">
     <div class="top"><b id="bTeam" style="font-size:1.2rem"></b><span id="bPts"></span></div>
@@ -521,7 +521,7 @@ details.scard .board{margin-top:12px}
 <script src="lib/mqtt.min.js"></script>
 <script src="lib/qrcode.js"></script>
 <script>
-const VERSION="26";
+const VERSION="27";
 function confetti(color){
   if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;
   const c=document.createElement("canvas");c.className="confetti";c.width=innerWidth;c.height=innerHeight;document.body.appendChild(c);
@@ -552,6 +552,7 @@ const BLOCK = {
   "Volksfest":/prosit|marsch|blaskapelle|blasmusik|musikanten|musikkapelle|polka|böhmisch|egerländer|holzhacker|hofbräuhaus|patrona bavariae|naabtal|wiesen buben|dolomiten sextett|franzl lang|heino|gelben wagen|drobn aufm berg|medley|megamix|party mix/i
 };
 const CATS = {
+  "70er bis heute":["ABBA","Queen","Bee Gees","Elton John","Boney M.","Michael Jackson","Madonna","a-ha","Bon Jovi","Nena","Backstreet Boys","Spice Girls","Haddaway","Oasis","Britney Spears","Shakira","Eminem","Black Eyed Peas","Rihanna","Avicii","Adele","Katy Perry","Pharrell Williams","Ed Sheeran","The Weeknd","Dua Lipa","Harry Styles","Miley Cyrus","Mark Forster","Helene Fischer"],
   "2010er":["Avicii","Rihanna","Adele","Katy Perry","Lady Gaga","Pharrell Williams","Maroon 5","Robin Schulz","Imagine Dragons","Calvin Harris","Lukas Graham","Mark Forster"],
   "2000er":["Britney Spears","Eminem","Beyoncé","Shakira","Nelly Furtado","Black Eyed Peas","Linkin Park","Coldplay","Juli","Silbermond","Justin Timberlake","Outkast"],
   "90er":["Backstreet Boys","Spice Girls","Nirvana","Oasis","Haddaway","Dr. Alban","Mariah Carey","TLC","Whitney Houston","Scooter","Vengaboys","Die Fantastischen Vier"],
@@ -570,7 +571,7 @@ const TEAM_COLORS = ["var(--t1)","var(--t2)","var(--t3)","var(--t4)"];
 const DEFAULT_TEAMS = ["Team Blau","Team Rot","Team Grün","Team Lila"];
 
 // ---------- Zustand ----------
-const S = {level:2,artist:"none",mode:"online",teams:3,cat:"Party",chals:new Set(["classic"]),end:"s10"};
+const S = {level:2,artist:"bonus",mode:"online",teams:3,cat:"Party",chals:new Set(["classic"]),end:"s10"};
 let G = null;
 
 // ---------- Setup UI ----------
@@ -587,7 +588,7 @@ function renderTeams(){
   box.innerHTML="";
   for(let i=0;i<S.teams;i++){const inp=document.createElement("input");inp.type="text";inp.id="team"+i;inp.value=old[i]||DEFAULT_TEAMS[i];inp.style.borderLeft="6px solid "+TEAM_COLORS[i];box.appendChild(inp);}
 }
-[...Object.keys(PLAYLISTS),...Object.keys(CATS)].forEach(c=>{const b=document.createElement("button");b.className="chip"+(c===S.cat?" on":"");b.dataset.v=c;b.textContent=c;$("catChips").appendChild(b);});
+["70er bis heute",...Object.keys(PLAYLISTS),...Object.keys(CATS).filter(c=>c!=="70er bis heute")].forEach(c=>{const b=document.createElement("button");b.className="chip"+(c===S.cat?" on":"");b.dataset.v=c;b.textContent=c;$("catChips").appendChild(b);});
 Object.entries(CHALLENGES).forEach(([k,v])=>{const b=document.createElement("button");b.className="chip"+(S.chals.has(k)?" on":"");b.dataset.v=k;b.textContent=v.name;$("chalChips").appendChild(b);});
 single("modeChips","mode",()=>$("teamBox").classList.toggle("hide",S.mode!=="party"));
 const isParty=()=>S.mode!=="solo";
@@ -935,6 +936,7 @@ function renderTimer(){
     const g=graceSec()-A.elapsed; $("speedLbl").textContent=g>0?`Volle Punkte noch ${Math.ceil(g)} s`:"Punkte jetzt";}const s=Math.floor(A.elapsed);$("timer").textContent=`${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`;}
 // Schallplatte je nach Thema und Challenge gestalten (verrät nichts über den Song)
 const RECORDS={
+  "70er bis heute":{g1:"#1b1030",g2:"#0a0614",lbl:"linear-gradient(90deg,#ff8a00 0 20%,#ff2a9d 20% 40%,#7b5cff 40% 60%,#00d4ff 60% 80%,#7dff6a 80%)",fg:"#14101f",glow:"#7b5cff66",txt:"70er bis heute"},
   "Party":{g1:"#1d1030",g2:"#0c0716",lbl:"conic-gradient(from 0deg,#ff3d7f,#7b5cff,#00d4ff,#ff3d7f)",fg:"#fff",glow:"#ff3d7f66",txt:"Party"},
   "Volksfest":{g1:"#16233a",g2:"#0a111d",lbl:"linear-gradient(60deg,#fff 25%,transparent 25% 75%,#fff 75%) 0 0/12px 21px,linear-gradient(-60deg,#fff 25%,transparent 25% 75%,#fff 75%) 0 0/12px 21px,#2f7fd8",fg:"#0a2a5c",glow:"#2f7fd866",txt:"Volksfest"},
   "Best of 2026":{g1:"#2a2208",g2:"#120e02",lbl:"radial-gradient(circle at 30% 25%,#fff6c8,#ffd23f 35%,#b8860b 80%)",fg:"#3a2a00",glow:"#ffd23f66",txt:"2026"},
