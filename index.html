@@ -355,8 +355,8 @@ details.scard .board{margin-top:12px}
     <p class="note" id="levelNote" style="margin-top:6px"></p>
     <h3>Spielende</h3>
     <div class="chips" id="roundChips">
-      <button class="chip" data-v="s5">5 Songs</button><button class="chip on" data-v="s10">10 Songs</button><button class="chip" data-v="s20">20 Songs</button>
-      <button class="chip pt" data-v="p5">Bis 5 Punkte</button><button class="chip pt" data-v="p10">Bis 10 Punkte</button><button class="chip pt" data-v="p15">Bis 15 Punkte</button>
+      <button class="chip" data-v="s5">5 Songs</button><button class="chip" data-v="s10">10 Songs</button><button class="chip" data-v="s20">20 Songs</button>
+      <button class="chip pt" data-v="p5">Bis 5 Punkte</button><button class="chip pt on" data-v="p10">Bis 10 Punkte</button><button class="chip pt" data-v="p15">Bis 15 Punkte</button>
     </div>
     <details class="more" id="moreSet">
       <summary><span>Mehr Einstellungen</span><small id="moreSum"></small></summary>
@@ -387,7 +387,7 @@ details.scard .board{margin-top:12px}
   </div>
   </div>
   </div>
-  <p class="note" id="verNote">Version 27</p>
+  <p class="note" id="verNote">Version 28</p>
 </section>
 
 <!-- LOADING -->
@@ -412,7 +412,7 @@ details.scard .board{margin-top:12px}
   <h2 style="text-align:center">Teams im Raum</h2>
   <div class="lteams" id="lobbyTeams"></div>
   <button class="btn" id="lobbyStart" disabled>Spiel starten</button>
-  <div style="margin-top:8px"><button class="btn sec" id="lobbyBack">Zurück</button></div>
+  <div style="margin-top:8px" class="row"><button class="btn sec" id="lobbyBack">Einstellungen ändern</button><button class="btn sec" id="lobbyClose">Raum schließen</button></div>
   </div>
 </section>
 
@@ -431,7 +431,7 @@ details.scard .board{margin-top:12px}
     </label>
     <div style="margin-top:14px"><button class="btn" id="bJoinBtn">Beitreten</button></div>
     <p class="note" id="bJoinMsg"></p>
-    <p class="note">Version 27</p>
+    <p class="note">Version 28</p>
   </div>
   <div id="bPlay" class="hide">
     <div class="top"><b id="bTeam" style="font-size:1.2rem"></b><span id="bPts"></span></div>
@@ -504,6 +504,7 @@ details.scard .board{margin-top:12px}
   <div id="boardEnd" class="hide"><h2>Deine Bestenliste</h2><ol class="board" id="boardList"></ol></div>
   <div id="likedEnd" class="hide"><h2>Deine gemerkten Songs</h2><ul class="board liked" id="likedList"></ul><button class="btn sec" id="likedClear" style="margin-top:8px">Liste leeren</button></div>
   <button class="btn" id="againBtn">Nochmal</button>
+  <button class="btn sec hide" id="againSet" style="margin-top:8px">Einstellungen ändern, Teams bleiben</button>
 </section>
 
 </div>
@@ -521,7 +522,7 @@ details.scard .board{margin-top:12px}
 <script src="lib/mqtt.min.js"></script>
 <script src="lib/qrcode.js"></script>
 <script>
-const VERSION="27";
+const VERSION="28";
 function confetti(color){
   if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;
   const c=document.createElement("canvas");c.className="confetti";c.width=innerWidth;c.height=innerHeight;document.body.appendChild(c);
@@ -551,8 +552,9 @@ const PLAYLISTS = {
 const BLOCK = {
   "Volksfest":/prosit|marsch|blaskapelle|blasmusik|musikanten|musikkapelle|polka|böhmisch|egerländer|holzhacker|hofbräuhaus|patrona bavariae|naabtal|wiesen buben|dolomiten sextett|franzl lang|heino|gelben wagen|drobn aufm berg|medley|megamix|party mix/i
 };
+const ALLTIME={"70":["ABBA","Queen","Bee Gees","Elton John","Boney M.","Fleetwood Mac","The Eagles","Village People","Gloria Gaynor","Donna Summer","Earth, Wind & Fire","Smokie","Rod Stewart","Supertramp","Pink Floyd","Barry White","Kiss"],"80":["Michael Jackson","Madonna","a-ha","Bon Jovi","Nena","Cyndi Lauper","Whitney Houston","Phil Collins","Europe","Toto","Wham!","Tina Turner","Dire Straits","Falco","Modern Talking","Eurythmics","Survivor"],"90":["Backstreet Boys","Spice Girls","Haddaway","Oasis","Dr. Alban","Mariah Carey","Celine Dion","Las Ketchup","Lou Bega","Vengaboys","Eiffel 65","Bryan Adams","Scooter","No Doubt","Ricky Martin","Shaggy","Aqua"],"00":["Britney Spears","Shakira","Eminem","Black Eyed Peas","Nelly Furtado","Linkin Park","Coldplay","Beyoncé","Kelly Clarkson","Justin Timberlake","Gnarls Barkley","The Killers","Amy Winehouse","Avril Lavigne","Outkast","Sean Paul","Pink"],"10":["Rihanna","Avicii","Adele","Katy Perry","Pharrell Williams","Bruno Mars","Lady Gaga","Imagine Dragons","Ed Sheeran","Robin Schulz","Mark Ronson","Calvin Harris","Lukas Graham","Major Lazer","Maroon 5","Sia","Mark Forster"],"20":["The Weeknd","Dua Lipa","Harry Styles","Miley Cyrus","Billie Eilish","Olivia Rodrigo","Lewis Capaldi","Glass Animals","Måneskin","Tones and I","Taylor Swift","Sabrina Carpenter","Teddy Swims","Benson Boone","Apache 207","Helene Fischer","Kygo"]};
 const CATS = {
-  "70er bis heute":["ABBA","Queen","Bee Gees","Elton John","Boney M.","Michael Jackson","Madonna","a-ha","Bon Jovi","Nena","Backstreet Boys","Spice Girls","Haddaway","Oasis","Britney Spears","Shakira","Eminem","Black Eyed Peas","Rihanna","Avicii","Adele","Katy Perry","Pharrell Williams","Ed Sheeran","The Weeknd","Dua Lipa","Harry Styles","Miley Cyrus","Mark Forster","Helene Fischer"],
+  "70er bis heute":[],
   "2010er":["Avicii","Rihanna","Adele","Katy Perry","Lady Gaga","Pharrell Williams","Maroon 5","Robin Schulz","Imagine Dragons","Calvin Harris","Lukas Graham","Mark Forster"],
   "2000er":["Britney Spears","Eminem","Beyoncé","Shakira","Nelly Furtado","Black Eyed Peas","Linkin Park","Coldplay","Juli","Silbermond","Justin Timberlake","Outkast"],
   "90er":["Backstreet Boys","Spice Girls","Nirvana","Oasis","Haddaway","Dr. Alban","Mariah Carey","TLC","Whitney Houston","Scooter","Vengaboys","Die Fantastischen Vier"],
@@ -571,7 +573,7 @@ const TEAM_COLORS = ["var(--t1)","var(--t2)","var(--t3)","var(--t4)"];
 const DEFAULT_TEAMS = ["Team Blau","Team Rot","Team Grün","Team Lila"];
 
 // ---------- Zustand ----------
-const S = {level:2,artist:"bonus",mode:"online",teams:3,cat:"Party",chals:new Set(["classic"]),end:"s10"};
+const S = {level:2,artist:"bonus",mode:"online",teams:3,cat:"Party",chals:new Set(["classic"]),end:"p10"};
 let G = null;
 
 // ---------- Setup UI ----------
@@ -594,11 +596,16 @@ single("modeChips","mode",()=>$("teamBox").classList.toggle("hide",S.mode!=="par
 const isParty=()=>S.mode!=="solo";
 single("teamCount","teams",renderTeams);
 single("catChips","cat",()=>$("artistPick").classList.toggle("hide",S.cat!=="Eigene Künstler"));
-single("roundChips","end");
+let endManual=false;
+single("roundChips","end",()=>{endManual=true;});
+// Standard-Spielende: Party bis 10 Punkte (Interpret Bonus/nicht nötig) bzw. bis 5 (Titel und Interpret Pflicht), Solo 10 Songs
+function defaultEnd(){return S.mode==="solo"?"s10":S.artist==="required"?"p5":"p10";}
+function setEnd(v){S.end=v;[...$("roundChips").children].forEach(c=>c.classList.toggle("on",c.dataset.v===v));}
 function updEndChips(){
   const solo=S.mode==="solo";
   [...$("roundChips").children].forEach(c=>c.classList.toggle("hide",solo&&c.classList.contains("pt")));
-  if(solo&&S.end[0]==="p"){S.end="s10";[...$("roundChips").children].forEach(c=>c.classList.toggle("on",c.dataset.v==="s10"));}
+  if(!endManual)setEnd(defaultEnd());
+  else if(solo&&S.end[0]==="p")setEnd("s10");
 }
 $("modeChips").addEventListener("click",updEndChips); updEndChips();
 function newGame(pool,players){
@@ -613,7 +620,7 @@ const LEVEL_NOTES={1:"Nur die ganz großen Hits: pro Künstler die Top 3, keine 
 try{const l=+localStorage.getItem("eds_level");if(l>=1&&l<=3){S.level=l;[...$("levelChips").children].forEach(c=>c.classList.toggle("on",+c.dataset.v===l));}}catch(e){}
 single("levelChips","level",()=>{$("levelNote").textContent=LEVEL_NOTES[S.level];try{localStorage.setItem("eds_level",S.level);}catch(e){}});
 $("levelNote").textContent=LEVEL_NOTES[S.level];
-single("artistChips","artist",()=>$("artistNote").textContent=ARTIST_NOTES[S.artist]);
+single("artistChips","artist",()=>{$("artistNote").textContent=ARTIST_NOTES[S.artist];updEndChips();});
 $("artistNote").textContent=ARTIST_NOTES[S.artist];
 function updBoardBox(){const n=loadBoard().length;$("boardBox").classList.toggle("hide",S.mode!=="solo"||!n);$("boardCount").textContent=n?`Bestwert ${loadBoard()[0].pts}`:"";renderBoard("boardSetup");}
 function updMoreSum(){const sp=[...S.chals].filter(k=>k!=="classic");$("moreSum").textContent={none:"Nur Titel",bonus:"Interpret Bonus",required:"Interpret Pflicht"}[S.artist]+" · "+(sp.length?sp.map(k=>CHALLENGES[k].name).join(", "):"Klassisch");}
@@ -843,7 +850,9 @@ async function buildPool(){
     if(!MY_ARTISTS.length) throw new Error("Bitte mindestens einen Künstler auswählen.");
     artists=MY_ARTISTS.map(a=>({id:a.id,name:a.name}));
   }else{
-    artists=(await mapLimit(CATS[S.cat],4,resolveArtist)).map((a,i)=>a||{missing:CATS[S.cat][i]});
+    // 70er bis heute: pro Spiel 5 zufällige Künstler je Jahrzehnt aus über 100, damit es jedes Mal anders ist
+    const names=S.cat==="70er bis heute"?Object.values(ALLTIME).flatMap(l=>shuffle([...l]).slice(0,5)):CATS[S.cat];
+    artists=(await mapLimit(names,6,resolveArtist)).map((a,i)=>a||{missing:names[i]});
   }
   const lists=await mapLimit(artists,4,a=>a.missing?Promise.resolve([]):artistTracks(a));
   const missing=artists.filter((a,i)=>!lists[i]||!lists[i].length).map(a=>a.missing||a.name);
@@ -1156,6 +1165,7 @@ function avatar(p){return p.photo?`<img class="av" src="${p.photo}" alt="">`:"";
 function renderScore(){$("scoreBar").innerHTML=G.players.map(p=>`<div style="border-color:${p.color}">${avatar(p)}${esc(p.name)}: ${p.pts}</div>`).join("");}
 function finish(){
   resetAudio(); show("end"); G.ended=true; broadcast();
+  const onl=S.mode==="online"&&!!NET.client; $("againBtn").textContent=onl?"Nochmal mit denselben Teams":"Nochmal"; $("againSet").classList.toggle("hide",!onl);
   const ranked=[...G.players].sort((a,b)=>b.pts-a.pts);
   const played=G.round>=G.total?G.total:G.round+(G.cur&&G.cur.done?1:0);
   $("endTitle").innerHTML=isParty()?'Und der Sieg<br><span>geht an…</span>':'Deine<br><span>Runde</span>';
@@ -1191,6 +1201,7 @@ function saveBoard(b){try{localStorage.setItem("eds_board",JSON.stringify(b));}c
 function renderBoard(id,meId){
   $(id).innerHTML=loadBoard().slice(0,10).map(e=>`<li class="${e.id===meId?"me":""}"><span><b>${e.pts} Punkte${e.who?` · ${esc(e.who)}`:""}</b><small>${esc(e.cat)} · ${e.played} Songs · ${ARTIST_LBL[e.artist]||""}</small></span><small>${e.date}</small></li>`).join("")||'<li><span>Noch keine Runden</span></li>';
 }
+$("againSet").onclick=()=>{if(NET.client){NET.players.forEach(p=>p.pts=0);G=null;broadcast();}show("setup");updBoardBox();};
 $("againBtn").onclick=()=>{
   if(S.mode==="online"&&NET.client){NET.players.forEach(p=>p.pts=0);G=null;NET.poolP=buildPool().catch(e=>e);show("lobby");renderLobby();broadcast();return;}
   show("setup"); updBoardBox();
@@ -1220,8 +1231,11 @@ function mqConnect(idx,fallback,onReady,onMsg,onStatus){
   return c;
 }
 function startHost(){
-  if(NET.client){renderLobby();return;}
-  NET.code=roomCode(); NET.players=[]; NET.seen=new Map();
+  if(NET.client){NET.players.forEach(p=>p.pts=0);G=null;NET.poolP=buildPool().catch(e=>e);renderLobby();broadcast();return;}
+  // Raumcode merken: nach Neuladen bleibt der Raum gleich, Handys verbinden sich von selbst wieder
+  let saved=null;try{saved=sessionStorage.getItem("eds_room");}catch(e){}
+  NET.code=saved&&/^[A-Z]{5}$/.test(saved)?saved:roomCode(); try{sessionStorage.setItem("eds_room",NET.code);}catch(e){}
+  NET.players=[]; NET.seen=new Map();
   $("lobbyCode").textContent=NET.code; $("lobbyStatus").textContent="Raum wird geöffnet…"; $("qr").innerHTML=""; $("lobbyLink").textContent="";
   mqConnect(0,true,(c,idx)=>{
     NET.client=c; NET.broker=idx;
@@ -1289,7 +1303,9 @@ $("lobbyStart").onclick=async()=>{
   G=newGame(pool,NET.players);
   startRound();
 };
-$("lobbyBack").onclick=()=>{if(NET.client){NET.client.end(true);NET.client=null;}clearInterval(NET.tick);NET.players=[];show("setup");};
+// Zurück zu den Einstellungen: Raum und Teams bleiben verbunden
+$("lobbyBack").onclick=()=>{show("setup");};
+$("lobbyClose").onclick=()=>{if(NET.client){NET.client.end(true);NET.client=null;}clearInterval(NET.tick);NET.players=[];try{sessionStorage.removeItem("eds_room");}catch(e){}show("setup");};
 
 // ---------- Online: Buzzer auf dem Team-Handy ----------
 function initBuzzer(code,bIdx){

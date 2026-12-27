@@ -1,13 +1,13 @@
 # Stand: Erkennst du den Song?
 
-Stand vom 27.12.2026, Version 27. Live unter https://pppk9zjddp-ops.github.io/music-quiz/
+Stand vom 27.12.2026, Version 28. Live unter https://pppk9zjddp-ops.github.io/music-quiz/
 
 ## Was fertig ist
 
 - **Modi:** Party mit Handys als Buzzer (online), Party an einem Gerät, Solo (Antwort eintippen).
 - **Spielprinzip:** Song läuft in Schleife, bis jemand buzzert. Nach dem Buzz hat das Team 5 Sekunden (Countdown für alle sichtbar). Der Moderator sieht die Lösung, solange er Enter hält, und wertet Richtig/Falsch.
-- **Musik:** "70er bis heute" (30 Künstler über alle Jahrzehnte, je die größten Hits), Themen-Playlists (Party, Volksfest ohne Blasmusik, Best of 2026, Charts, Ballermann, Schlager, Deutschrap), Jahrzehnte, eigene Künstler mit Suche.
-- **Regeln:** Schwierigkeit 1 bis 3 nach Beliebtheit (Top 3 / 6 / 12 pro Künstler, ohne Live- und Remix-Versionen), Interpret nicht nötig/Bonus/Pflicht (Standard: Bonus), Spielende nach Songs oder bis X Punkte, Spezial-Challenges bei etwa jedem 5. Song.
+- **Musik:** "70er bis heute" (102 Künstler, pro Spiel 5 zufällige je Jahrzehnt, je die größten Hits), Themen-Playlists (Party, Volksfest ohne Blasmusik, Best of 2026, Charts, Ballermann, Schlager, Deutschrap), Jahrzehnte, eigene Künstler mit Suche.
+- **Regeln:** Schwierigkeit 1 bis 3 nach Beliebtheit (Top 3 / 6 / 12 pro Künstler, ohne Live- und Remix-Versionen), Interpret nicht nötig/Bonus/Pflicht (Standard: Bonus), Spielende nach Songs oder bis X Punkte (Standard Party: bis 10, bei Interpret Pflicht bis 5), Spezial-Challenges bei etwa jedem 5. Song.
 - **Solo:** Speedpunkte (3 s bzw. 6 s Schonfrist), Bestenliste, Umschalt+Enter schickt ab und springt weiter, Umschalt allein löst auf.
 - **Extras:**
   - Teamfotos und Profilbild mit Zuschneiden.

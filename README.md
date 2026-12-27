@@ -20,6 +20,7 @@ Musik-Quiz im Browser: Der Song läuft, wer ihn erkennt, buzzert.
 - **Interpret:** nicht nötig, Bonus (Party +1, Solo +50 %) oder Pflicht.
 - **Umschalt (⇧) antippen:** löst den Song auf (Solo und Moderator), nach der Auflösung geht es zum nächsten Song.
 - **Feedback:** Button "Feedback & Wünsche" auf dem Startbildschirm. Einträge landen in der Supabase-Tabelle `feedback` (lesen im Table Editor).
+- **Nochmal:** Im Handy-Modus bleiben Raum und Teams nach einer Runde verbunden, auch beim Ändern der Einstellungen und nach Neuladen. Kein neuer QR-Scan nötig.
 - **Spotify:** Nach jeder Auflösung "In Spotify öffnen" (sucht den Song in Spotify) und "Merken". Gemerkte Songs stehen am Ende mit Spotify-Link.
 - **Schwierigkeit:** 1 = nur die größten Hits (pro Künstler Top 3), 2 = bekannte Hits (Top 6), 3 = mehr Auswahl (Top 12). Live-, Remix- und Akustikversionen fliegen raus, Playlists werden nach Deezer-Beliebtheit gefiltert.
 - **Challenges:** Klassisch, Rückwärts, Unter Wasser, Turbo, Zeitlupe.
