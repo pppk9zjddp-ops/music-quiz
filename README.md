@@ -21,7 +21,7 @@ Musik-Quiz im Browser: Der Song läuft, wer ihn erkennt, buzzert.
 - **Umschalt (⇧) antippen:** löst den Song auf (Solo und Moderator), nach der Auflösung geht es zum nächsten Song.
 - **Feedback:** Button "Feedback & Wünsche" auf dem Startbildschirm. Einträge landen in der Supabase-Tabelle `feedback` (lesen im Table Editor).
 - **Spotify:** Nach jeder Auflösung "In Spotify öffnen" (sucht den Song in Spotify) und "Merken". Gemerkte Songs stehen am Ende mit Spotify-Link.
-- **Schwierigkeit:** 1 = nur die bekanntesten Songs (nach Deezer-Beliebtheit), 2 = bekannt, 3 = auch Nischiges.
+- **Schwierigkeit:** 1 = nur die größten Hits (pro Künstler Top 3), 2 = bekannte Hits (Top 6), 3 = mehr Auswahl (Top 12). Live-, Remix- und Akustikversionen fliegen raus, Playlists werden nach Deezer-Beliebtheit gefiltert.
 - **Challenges:** Klassisch, Rückwärts, Unter Wasser, Turbo, Zeitlupe.
 
 ## Tastatur
