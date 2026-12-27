@@ -279,6 +279,36 @@ details.scard .board{margin-top:12px}
 #cropZoom{width:100%;accent-color:var(--accent)}
 .kbd{display:inline-block;border:1px solid #fff4;border-radius:6px;padding:0 6px;margin-left:6px;font-size:.8em;opacity:.7}
 @media (hover:none){.kbd{display:none}}
+
+/* Rangliste mit Kletter-Animation */
+.lb{position:relative;margin-top:16px;transition:height .4s}
+.lbrow{position:absolute;left:0;right:0;top:0;height:48px;display:flex;align-items:center;gap:10px;padding:0 14px;border-radius:14px;background:#1d1834;border-left:6px solid var(--c);transition:transform .9s cubic-bezier(.3,1.3,.5,1),box-shadow .3s;font-weight:700;box-sizing:border-box}
+.lbrow .lbn{width:1.4em;color:var(--muted);font-family:var(--display)}
+.lbrow .lbname{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lbrow .lbpts{font-family:var(--display);font-size:1.15rem}
+.lbav,.pav2{display:grid;place-items:center;border-radius:50%;overflow:hidden;background:var(--c);color:#fff;font-weight:800;flex:none}
+.lbav{width:34px;height:34px;border:2px solid #fffa}
+.lbav img,.pav2 img{width:100%;height:100%;object-fit:cover}
+.lbrow.climb{z-index:3;box-shadow:0 0 0 2px var(--c),0 10px 30px #0008;animation:climb .9s}
+.lbrow.got .lbpts{animation:pop .5s}
+@keyframes climb{0%{scale:1}40%{scale:1.07}100%{scale:1}}
+.lbrow:first-child{}
+/* Podium */
+.podium{display:grid;grid-template-columns:1fr 1.15fr 1fr;align-items:end;gap:10px;margin:18px auto 8px;max-width:520px;min-height:300px}
+.pcol{display:flex;flex-direction:column;align-items:center;gap:6px}
+.pav2{width:68px;height:68px;border:4px solid #fff;box-shadow:0 8px 24px #0008;font-size:1.6rem;opacity:0;transform:translateY(-60px) scale(.5);animation:drop .6s cubic-bezier(.2,1.6,.4,1) forwards;animation-delay:calc(var(--d) + .7s)}
+.p1 .pav2{width:92px;height:92px;font-size:2.2rem;border-color:var(--accent)}
+.pnm{font-weight:800;text-align:center;font-size:.95rem;opacity:0;animation:fade .4s forwards;animation-delay:calc(var(--d) + .9s);max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.pblk{width:100%;border-radius:14px 14px 4px 4px;background:linear-gradient(var(--c),#0006);display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding-top:10px;height:0;animation:rise .8s cubic-bezier(.3,1.2,.5,1) forwards;animation-delay:var(--d);box-shadow:inset 0 2px 0 #fff4;overflow:hidden}
+.pblk b{font-family:var(--display);font-size:2rem;color:#fff}
+.pblk small{color:#fffd;font-weight:700}
+.p1 .pblk{--h:150px}.p2 .pblk{--h:105px}.p3 .pblk{--h:70px}
+.crown{font-size:1.8rem;line-height:1;margin-bottom:-6px;opacity:0;animation:fade .4s forwards;animation-delay:calc(var(--d) + 1.2s)}
+#podium+.final li:first-child{font-size:1.1rem;box-shadow:none}
+@keyframes rise{to{height:var(--h)}}
+@keyframes drop{to{opacity:1;transform:none}}
+@keyframes fade{to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.lbrow{transition:none}.pblk{animation-duration:.01s}.pav2,.pnm{animation-duration:.01s}}
 </style>
 </head>
 <body>
@@ -356,15 +386,15 @@ details.scard .board{margin-top:12px}
     <h3>Spielende</h3>
     <div class="chips" id="roundChips">
       <button class="chip" data-v="s5">5 Songs</button><button class="chip" data-v="s10">10 Songs</button><button class="chip" data-v="s20">20 Songs</button>
-      <button class="chip pt" data-v="p5">Bis 5 Punkte</button><button class="chip pt on" data-v="p10">Bis 10 Punkte</button><button class="chip pt" data-v="p15">Bis 15 Punkte</button>
+      <button class="chip pt on" data-v="p5">Bis 5 Punkte</button><button class="chip pt" data-v="p10">Bis 10 Punkte</button><button class="chip pt" data-v="p15">Bis 15 Punkte</button>
     </div>
     <details class="more" id="moreSet">
       <summary><span>Mehr Einstellungen</span><small id="moreSum"></small></summary>
       <h3>Interpret</h3>
       <div class="chips" id="artistChips">
         <button class="chip" data-v="none">Nicht nötig</button>
-        <button class="chip on" data-v="bonus">Bonus</button>
-        <button class="chip" data-v="required">Pflicht</button>
+        <button class="chip" data-v="bonus">Bonus</button>
+        <button class="chip on" data-v="required">Pflicht</button>
       </div>
       <p class="note" id="artistNote" style="margin-top:6px"></p>
       <h3>Challenges</h3>
@@ -387,7 +417,7 @@ details.scard .board{margin-top:12px}
   </div>
   </div>
   </div>
-  <p class="note" id="verNote">Version 28</p>
+  <p class="note" id="verNote">Version 29</p>
 </section>
 
 <!-- LOADING -->
@@ -431,14 +461,15 @@ details.scard .board{margin-top:12px}
     </label>
     <div style="margin-top:14px"><button class="btn" id="bJoinBtn">Beitreten</button></div>
     <p class="note" id="bJoinMsg"></p>
-    <p class="note">Version 28</p>
+    <p class="note">Version 29</p>
   </div>
   <div id="bPlay" class="hide">
     <div class="top"><b id="bTeam" style="font-size:1.2rem"></b><span id="bPts"></span></div>
     <button class="bbtn" id="bBtn" disabled>BUZZ</button>
     <div class="bcd hide" id="bcd"></div>
     <div class="bmsg" id="bMsg"></div>
-    <div class="score" id="bScores"></div>
+    <div class="podium hide" id="bPodium"></div>
+    <div class="lb" id="bScores"></div>
   </div>
 </section>
 
@@ -489,6 +520,7 @@ details.scard .board{margin-top:12px}
     <div class="big" id="revealMsg"></div>
     <div class="reveal"><img id="cover" alt=""><div><div class="t" id="rTitle"></div><div class="a" id="rArtist"></div></div></div>
     <div class="spot"><a class="btn spotb" id="spotBtn" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="currentColor"/><path d="M6.5 9.2c3.8-1.1 7.9-.8 11 .9M7.2 12.3c3.1-.9 6.4-.6 9 .8M7.9 15.2c2.5-.7 4.9-.5 7 .6" stroke="#1db954" stroke-width="1.7" fill="none" stroke-linecap="round"/></svg>In Spotify öffnen</a><button class="btn sec likeb" id="likeBtn">♡ Merken</button></div>
+    <div class="lb hide" id="revealLb"></div>
     <div style="margin-top:14px"><button class="btn" id="nextBtn">Nächster Song</button></div>
   </div>
 
@@ -500,6 +532,7 @@ details.scard .board{margin-top:12px}
 <section id="end" class="hide">
   <h1 class="logo" id="endTitle">Und der Sieg<br><span>geht an…</span></h1>
   <p class="winner" id="winner"></p>
+  <div class="podium hide" id="podium"></div>
   <ul class="final" id="finalList"></ul>
   <div id="boardEnd" class="hide"><h2>Deine Bestenliste</h2><ol class="board" id="boardList"></ol></div>
   <div id="likedEnd" class="hide"><h2>Deine gemerkten Songs</h2><ul class="board liked" id="likedList"></ul><button class="btn sec" id="likedClear" style="margin-top:8px">Liste leeren</button></div>
@@ -522,7 +555,7 @@ details.scard .board{margin-top:12px}
 <script src="lib/mqtt.min.js"></script>
 <script src="lib/qrcode.js"></script>
 <script>
-const VERSION="28";
+const VERSION="29";
 function confetti(color){
   if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;
   const c=document.createElement("canvas");c.className="confetti";c.width=innerWidth;c.height=innerHeight;document.body.appendChild(c);
@@ -573,7 +606,7 @@ const TEAM_COLORS = ["var(--t1)","var(--t2)","var(--t3)","var(--t4)"];
 const DEFAULT_TEAMS = ["Team Blau","Team Rot","Team Grün","Team Lila"];
 
 // ---------- Zustand ----------
-const S = {level:2,artist:"bonus",mode:"online",teams:3,cat:"Party",chals:new Set(["classic"]),end:"p10"};
+const S = {level:2,artist:"required",mode:"online",teams:3,cat:"Party",chals:new Set(["classic"]),end:"p5"};
 let G = null;
 
 // ---------- Setup UI ----------
@@ -1144,6 +1177,8 @@ function reveal(msg){
   $("revealPanel").classList.remove("hide");
   $("nextBtn").textContent=G.round+1>=G.total||goalReached()?"Zum Ergebnis":"Nächster Song";
   G.cur.result={msg,title:t.title,artist:t.artist};
+  $("revealLb").classList.toggle("hide",!isParty());
+  if(isParty()){if(G.round===0)$("revealLb").innerHTML=""; if(!$("revealLb").children.length)rankBoard($("revealLb"),G.players.map((p,i)=>({...lbList()[i],pts:G.prevPts?G.prevPts[i]:0}))); setTimeout(()=>{if(G&&G.cur&&G.cur.done)rankBoard($("revealLb"),lbList());},450);}
   $("spotBtn").href=spotifyUrl(t); updLike();
   renderScore(); if(isParty()) renderBuzzers();
   broadcast();
@@ -1171,7 +1206,8 @@ function finish(){
   $("endTitle").innerHTML=isParty()?'Und der Sieg<br><span>geht an…</span>':'Deine<br><span>Runde</span>';
   $("winner").textContent=isParty()?(ranked[0].pts===ranked[1]?.pts?"Unentschieden!":`${ranked[0].name} gewinnt!`):`${ranked[0].pts} Punkte`;
   $("finalList").innerHTML=ranked.map((p,i)=>`<li style="border-left:6px solid ${p.color}"><span>${i+1}. ${avatar(p)}${esc(p.name)}</span><span>${p.pts}</span></li>`).join("");
-  $("boardEnd").classList.add("hide"); $("finalList").classList.toggle("hide",!isParty()); renderLiked();
+  $("boardEnd").classList.add("hide"); $("finalList").classList.toggle("hide",!isParty()||ranked.length<=3); renderLiked();
+  $("podium").classList.add("hide"); if(isParty()){podium($("podium"),lbList()); $("finalList").innerHTML=ranked.slice(3).map((p,i)=>`<li style="border-left:6px solid ${p.color}"><span>${i+4}. ${avatar(p)}${esc(p.name)}</span><span>${p.pts}</span></li>`).join("");}
   if(!isParty()){
     if(played>0){
       const entry={id:Date.now(),who:PROFILE.name||"",pts:G.players[0].pts,played,cat:S.cat,artist:S.artist,date:new Date().toLocaleDateString("de-DE",{day:"2-digit",month:"2-digit",year:"2-digit"})};
@@ -1195,6 +1231,34 @@ $("likeBtn").onclick=()=>{const t=G.cur.track;let l=loadLiked();const k=likeKey(
 function renderLiked(){const l=loadLiked();$("likedEnd").classList.toggle("hide",!l.length);
   $("likedList").innerHTML=l.slice(0,30).map(t=>`<li><span><b>${esc(t.title)}</b><small>${esc(t.artist)}</small></span><a href="${spotifyUrl(t)}" target="_blank" rel="noopener">Spotify ↗</a></li>`).join("");}
 $("likedClear").onclick=()=>{saveLiked([]);renderLiked();};
+// ---------- Rangliste und Podium (Laptop und Handys) ----------
+function avHtml(p){return p.photo?`<img src="${p.photo}" alt="">`:esc((p.name||"?")[0].toUpperCase());}
+function rankBoard(el,list){
+  const H=54, s=[...list].sort((a,b)=>b.pts-a.pts||String(a.name).localeCompare(b.name));
+  el.style.height=(s.length*H)+"px";
+  const old=new Map([...el.children].map(c=>[c.dataset.k,c]));
+  s.forEach((p,i)=>{
+    let r=old.get(p.key); const fresh=!r; old.delete(p.key);
+    if(fresh){r=document.createElement("div");r.className="lbrow";r.dataset.k=p.key;r.innerHTML='<span class="lbn"></span><span class="lbav"></span><span class="lbname"></span><b class="lbpts"></b>';r.style.transform=`translateY(${i*H}px)`;r.dataset.pts=p.pts;r.dataset.rank=i;el.appendChild(r);}
+    r.style.setProperty("--c",p.color);
+    const av=r.querySelector(".lbav"), html=avHtml(p); if(av.dataset.h!==html){av.innerHTML=html;av.dataset.h=html;}
+    r.querySelector(".lbn").textContent=i+1; r.querySelector(".lbname").textContent=p.name;
+    const from=+r.dataset.pts, rk=+r.dataset.rank, pe=r.querySelector(".lbpts");
+    if(!fresh&&p.pts>from){r.classList.remove("got");void r.offsetWidth;r.classList.add("got");
+      let v=from;clearInterval(r._t);r._t=setInterval(()=>{v++;pe.textContent=v;if(v>=p.pts)clearInterval(r._t);},180);} else pe.textContent=p.pts;
+    if(!fresh&&i<rk){r.classList.remove("climb");void r.offsetWidth;r.classList.add("climb");}
+    r.style.transform=`translateY(${i*H}px)`; r.dataset.pts=p.pts; r.dataset.rank=i;
+  });
+  old.forEach(r=>r.remove());
+}
+function podium(el,list){
+  const s=[...list].sort((a,b)=>b.pts-a.pts), top=[s[1],s[0],s[2]];
+  el.innerHTML=top.map((p,j)=>{const pl=[2,1,3][j];if(!p)return '<div class="pcol"></div>';
+    return `<div class="pcol p${pl}" style="--c:${p.color};--d:${[0.7,1.4,0][j]}s">${pl===1?'<div class="crown">👑</div>':""}<div class="pav2">${avHtml(p)}</div><div class="pnm">${esc(p.name)}</div><div class="pblk" style="--h:${[105,150,70][j]}px"><b>${pl}</b><small>${p.pts} ${p.pts===1?"Punkt":"Punkte"}</small></div></div>`;}).join("");
+  el.classList.remove("hide");
+  setTimeout(()=>{if(!el.classList.contains("hide"))confetti(s[0]&&s[0].color);},2300);
+}
+const lbList=()=>G.players.map((p,i)=>({key:p.cid||"t"+i,name:p.name,pts:p.pts,color:p.color,photo:p.photo||null}));
 const ARTIST_LBL={none:"nur Titel",bonus:"Interpret Bonus",required:"Interpret Pflicht"};
 function loadBoard(){try{return JSON.parse(localStorage.getItem("eds_board")||"[]");}catch(e){return [];}}
 function saveBoard(b){try{localStorage.setItem("eds_board",JSON.stringify(b));}catch(e){}}
@@ -1272,6 +1336,7 @@ function onClientMsg(d){
     sendTo(cid,stateFor(i)); return;
   }
   if(i<0){sendTo(cid,{t:"who"});return;} // Host kennt das Team nicht (z.B. neu geladen)
+  if(d.t==="pics"){const want=Array.isArray(d.k)?d.k.map(String):[];NET.players.filter(p=>p.photo&&want.includes(p.cid)).slice(0,8).forEach(p=>sendTo(cid,{t:"pic",k:p.cid,p:p.photo}));return;}
   if(d.t==="ping"){sendTo(cid,stateFor(i)); if(!wasOn){renderLobby();if(G&&G.cur)renderBuzzers();} return;}
   if(d.t==="buzz"&&G&&G.cur&&d.r===G.round+1) buzz(i);
 }
@@ -1283,7 +1348,7 @@ function stateFor(i){
   const p=NET.players[i], c=G&&G.cur, b=c&&c.buzzed!=null?NET.players[c.buzzed]:null;
   return {t:"state",phase:phase(),name:p.name,color:p.color,pts:p.pts,locked:!!(c&&c.locked.has(i)),
     buzzed:b?{name:b.name,me:c.buzzed===i,left:Math.max(0,(c.deadline||0)-Date.now())}:null,last:c&&c.done?c.result:null,
-    round:G?G.round+1:0,total:G?G.total:0,goal:G?G.goal:0,scores:NET.players.map(x=>({name:x.name,pts:x.pts,color:x.color}))};
+    round:G?G.round+1:0,total:G?G.total:0,goal:G?G.goal:0,scores:NET.players.map(x=>({k:x.cid,name:x.name,pts:x.pts,color:x.color,hp:!!x.photo}))};
 }
 function broadcast(){
   if(S.mode!=="online"||!NET.client)return;
@@ -1321,7 +1386,7 @@ function initBuzzer(code,bIdx){
     const f=e.target.files&&e.target.files[0]; e.target.value=""; if(!f)return;
     squarePhoto(f,d=>{photo=d; try{localStorage.setItem("ow_photo",photo);}catch(err){} setPrev(); if(st)send({t:"join",name,photo});});
   });
-  let client=null,st=null,name="",prev=null,lastState=0,joinedAt=0,timer=null,bcdT=null;
+  let client=null,st=null,name="",prev=null,lastState=0,joinedAt=0,timer=null,bcdT=null,picAsk=0; const PICS={};
   const hostTopic=TOPIC+code+"/h", myTopic=TOPIC+code+"/c/"+cid;
   const joined=()=>!$("bPlay").classList.contains("hide");
   function msg(m){if(joined())$("bMsg").textContent=m;else $("bJoinMsg").textContent=m;}
@@ -1334,6 +1399,7 @@ function initBuzzer(code,bIdx){
       if(d.t==="full"){msg("Der Raum ist voll (max. 8 Teams).");return;}
       if(d.t==="who"){send({t:"join",name,photo});return;}
       if(d.t==="state"){st=d;lastState=Date.now();render();}
+      if(d.t==="pic"&&typeof d.p==="string"&&/^data:image\/jpeg;base64,/.test(d.p)){PICS[d.k]=d.p;if(st)render();}
     },s=>{
       if(s==="connect"&&st){send({t:"join",name,photo});}
       if((s==="offline"||s==="reconnect")){$("bBtn").disabled=true;msg("Verbindung weg, verbinde neu…");}
@@ -1368,7 +1434,14 @@ function initBuzzer(code,bIdx){
     if(me&&prev!=="buzzed"){if(navigator.vibrate)navigator.vibrate([80,60,80]);document.body.classList.remove("myturn");void document.body.offsetWidth;document.body.classList.add("myturn");}
     if(st.phase==="reveal"&&prev!=="reveal"&&st.last&&st.last.msg.startsWith(st.name+" "))confetti(st.color);
     prev=st.phase;
-    $("bScores").innerHTML=[...st.scores].sort((a,b)=>b.pts-a.pts).map(p=>`<div style="border-color:${p.color}">${esc(p.name)}: ${p.pts}</div>`).join("");
+    const sc=st.scores.map(p=>({key:p.k||p.name,name:p.name,pts:p.pts,color:p.color,photo:p.k===cid?photo:(PICS[p.k]||null)}));
+    const miss=st.scores.filter(p=>p.hp&&p.k&&p.k!==cid&&!PICS[p.k]).map(p=>p.k);
+    if(miss.length&&Date.now()-picAsk>8000){picAsk=Date.now();send({t:"pics",k:miss});}
+    if(st.phase==="lobby"||(st.phase==="playing"&&st.round===1&&st.scores.every(p=>!p.pts)))$("bScores").innerHTML="";
+    if(st.phase==="end"){if($("bPodium").classList.contains("hide")||$("bPodium").dataset.h!==JSON.stringify(sc.map(x=>[x.key,x.pts,!!x.photo]))){$("bPodium").dataset.h=JSON.stringify(sc.map(x=>[x.key,x.pts,!!x.photo]));podium($("bPodium"),sc);}}
+    else $("bPodium").classList.add("hide");
+    $("bBtn").classList.toggle("hide",st.phase==="end"); $("bScores").classList.toggle("hide",st.phase==="end");
+    rankBoard($("bScores"),sc);
   }
   $("bBtn").addEventListener("pointerdown",e=>{
     e.preventDefault(); const b=$("bBtn"); if(b.disabled||!st||!client||!client.connected)return;
