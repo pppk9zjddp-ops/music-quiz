@@ -417,7 +417,7 @@ details.scard .board{margin-top:12px}
   </div>
   </div>
   </div>
-  <p class="note" id="verNote">Version 29</p>
+  <p class="note" id="verNote">Version 30</p>
 </section>
 
 <!-- LOADING -->
@@ -461,7 +461,7 @@ details.scard .board{margin-top:12px}
     </label>
     <div style="margin-top:14px"><button class="btn" id="bJoinBtn">Beitreten</button></div>
     <p class="note" id="bJoinMsg"></p>
-    <p class="note">Version 29</p>
+    <p class="note">Version 30</p>
   </div>
   <div id="bPlay" class="hide">
     <div class="top"><b id="bTeam" style="font-size:1.2rem"></b><span id="bPts"></span></div>
@@ -555,7 +555,7 @@ details.scard .board{margin-top:12px}
 <script src="lib/mqtt.min.js"></script>
 <script src="lib/qrcode.js"></script>
 <script>
-const VERSION="29";
+const VERSION="30";
 function confetti(color){
   if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;
   const c=document.createElement("canvas");c.className="confetti";c.width=innerWidth;c.height=innerHeight;document.body.appendChild(c);
@@ -699,7 +699,7 @@ function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;
 async function deezerPlaylist(id){
   const url=id==="chart"?"https://api.deezer.com/chart/0/tracks?limit=100&output=jsonp":`https://api.deezer.com/playlist/${id}/tracks?limit=150&output=jsonp`;
   const d=await jsonp(url,10000);
-  return (d.data||[]).filter(t=>t.preview&&t.readable!==false).map(t=>({title:clean(t.title_short||t.title),artist:t.artist.name,preview:t.preview,cover:t.album&&t.album.cover_medium,rank:t.rank||0,ver:VER_RX.test((t.title||"")+" "+(t.title_version||""))}));
+  return (d.data||[]).filter(t=>t.preview&&t.readable!==false).map(t=>({title:clean(t.title_short||t.title),artist:t.artist.name,preview:t.preview,cover:t.album&&t.album.cover_medium,rank:t.rank||0,ver:VER_RX.test((t.title||"")+" "+(t.title_version||"")),xmas:XMAS_RX.test((t.title||"")+" | "+((t.album&&t.album.title)||""))}));
 }
 // ---------- Profil (lokal; später optional per Login synchronisiert) ----------
 let PROFILE={}; try{PROFILE=JSON.parse(localStorage.getItem("eds_profile")||"{}");}catch(e){}
@@ -848,8 +848,8 @@ async function resolveArtist(name){ // Name -> Deezer-Artist (exakter Treffer be
 }
 async function artistTracks(a){ // nur Songs, bei denen genau dieser Künstler Hauptinterpret ist
   let out=[];
-  try{const d=await jsonp(`https://api.deezer.com/artist/${a.id}/top?limit=50&output=jsonp`,10000);
-    out=(d.data||[]).filter(t=>t.preview&&t.artist&&t.artist.id===a.id).map(t=>({title:clean(t.title_short||t.title),artist:t.artist.name,preview:t.preview,cover:t.album&&t.album.cover_medium,rank:t.rank||0,ver:VER_RX.test((t.title||"")+" "+(t.title_version||""))}));}catch(e){}
+  try{const d=await jsonp(`https://api.deezer.com/artist/${a.id}/top?limit=100&output=jsonp`,10000);
+    out=(d.data||[]).filter(t=>t.preview&&t.artist&&t.artist.id===a.id).map(t=>({title:clean(t.title_short||t.title),artist:t.artist.name,preview:t.preview,cover:t.album&&t.album.cover_medium,rank:t.rank||0,ver:VER_RX.test((t.title||"")+" "+(t.title_version||"")),xmas:XMAS_RX.test((t.title||"")+" | "+((t.album&&t.album.title)||""))}));}catch(e){}
   if(out.length<12){ // Ergänzen über iTunes, aber nur exakt passender Künstlername
     try{const r=await itunes(a.name); out=out.concat(r.filter(t=>t.artist.trim().toLowerCase()===a.name.trim().toLowerCase()));}catch(e){}
   }
@@ -861,6 +861,8 @@ function showToast(t){const el=$("toast");el.textContent=t;el.classList.remove("
 
 // Live-, Remix-, Akustik- usw. Versionen sind schwerer zu erkennen: raus
 const VER_RX=/\b(live|remix|rmx|mix|acoustic|akustik|unplugged|version|edit|instrumental|karaoke|demo|remaster(ed)?\s+\d{4}\s+live|session|cover|sped up|slowed)\b/i;
+// Weihnachtslieder raus: Deezer sortiert nach aktuellen Streams, im Dezember stehen sonst nur die oben
+const XMAS_RX=/weihnacht|christmas|xmas|x-mas|navidad|\bno[eë]l\b|jingle|santa claus|santa baby|\badvent\b|heilige nacht|stille nacht|tannenbaum|winter wonderland|let it snow|rudolph|sleigh|glöckchen|süßer die glocken|rieselt|kinderlein|christkind|nikolaus|o du fröhliche|alle jahre wieder|tochter zion|ros entsprungen|mistletoe|snowman|schneemann|holy night|silent night|happy holidays|krippe|bethlehem|engel auf den feldern|macht hoch die tür/i;
 // Mindest-Beliebtheit (Deezer rank, 0 bis ca. 1 Mio.) je Level, nur wenn danach noch genug übrig ist
 const MIN_RANK={1:700000,2:550000,3:0};
 function popular(list,min,need){const top=list.filter(t=>(t.rank||0)>=min);return top.length>=need?top:list;}
@@ -872,7 +874,7 @@ async function buildPool(){
     lists.flat().forEach(t=>{const k=norm(t.title);if(block&&block.test(t.title+" "+t.artist))return;if(k&&!seen.has(k)){seen.add(k);pool.push(t);}});
     if(!pool.length) throw new Error("Die Playlist konnte nicht geladen werden. Internet prüfen oder andere Kategorie wählen.");
     // Schwierigkeit: nach Deezer-Beliebtheit (rank) sortieren und nur die bekanntesten nehmen
-    let p2=pool.filter(t=>!t.ver); if(p2.length<15)p2=pool;
+    let p2=pool.filter(t=>!t.ver&&!t.xmas); if(p2.length<15)p2=pool.filter(t=>!t.xmas); if(p2.length<15)p2=pool;
     p2=popular(p2,MIN_RANK[S.level],25);
     p2.sort((a,b)=>(b.rank||0)-(a.rank||0));
     const keep=S.level===1?Math.max(20,Math.round(p2.length*.25)):S.level===2?Math.max(30,Math.round(p2.length*.45)):Math.max(40,Math.round(p2.length*.75));
@@ -896,7 +898,7 @@ async function buildPool(){
   const nA=Math.max(1,lists.filter(l=>l&&l.length).length);
   const N=Math.max(S.level===1?3:S.level===2?6:12,Math.ceil((S.level===1?12:20)/nA));
   const per=lists.map(l=>{let c=(l||[]).filter(t=>{const k=norm(t.artist)+"|"+norm(t.title);if(!norm(t.title)||seen.has(k))return false;seen.add(k);return true;});
-    const nv=c.filter(t=>!t.ver); if(nv.length>=Math.min(N,5))c=nv;
+    const nx=c.filter(t=>!t.xmas); if(nx.length>=3)c=nx; const nv=c.filter(t=>!t.ver); if(nv.length>=Math.min(N,5))c=nv;
     return shuffle(c.map((t,i)=>({t,i})).sort((a,b)=>((b.t.rank||0)-(a.t.rank||0))||(a.i-b.i)).map(x=>x.t).slice(0,N));});
   const order=shuffle(per.map((_,i)=>i)); const pool=[];
   for(let r=0;r<N;r++){shuffle(order).forEach(i=>{if(per[i][r])pool.push(per[i][r]);});}
